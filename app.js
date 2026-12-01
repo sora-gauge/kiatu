@@ -21,6 +21,7 @@ const LOW_ZONES = [
   { v: 1013, name: '低め', fill: 'rgba(96,130,255,.10)', line: 'rgba(140,170,255,.6)', text: '#a9bcff' },
   { v: 1000, name: '低い', fill: 'rgba(150,100,255,.18)', line: 'rgba(190,155,255,.75)', text: '#c9b0ff' },
 ];
+const DAY_LINE = '#b79cff'; // グラフの日の変わり目（0時）の線と日付の札
 const MARK = ['🟢', '🟡', '🔴'];
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -302,7 +303,7 @@ function renderKiatu() {
   }
 
   renderWeather();
-  $('updated').textContent = '読んだ時間：' + new Date(series.fetchedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  $('updated').textContent = ''; // ふだんは何も出さない（つながらない時だけ知らせる）
   drawMain();
 }
 
@@ -408,12 +409,11 @@ function drawMain() {
   const sc = $('chartScroll');
   const day = chartView === 'day';
   const ti = todayIdx();
-  // 今日をアップ＝24時間が見えている幅にちょうど入る細かさ（左右のすき間 6＋12 を引く）
+  // 今日＝24時間が見えている幅にちょうど入る細かさ（左右のすき間 6＋12 を引く）
   const px = day ? Math.max(4, ((sc.clientWidth || 320) - 18) / 24) : null;
   if (!day) cv.style.width = '100%';
-  $('viewNote').textContent = day
-    ? `今日 ${dayLabel(series.t[ti])} をアップ・横に動かすと きのう〜7日先`
-    : 'きのう〜7日先をまとめて（先ほど予報は外れやすい）';
+  $('viewNote').textContent = day ? '横に動かすと きのう〜7日先' : '';
+  $('viewNote').classList.toggle('hidden', !day);
   drawChart(cv, series, {
     nowIdx: series.nowIdx, pick: mainPick, px, axisCv: $('axis'), runs: series.runs,
     marks: dizzyMarks(series.t[0], series.t[n - 1] + HOUR),
@@ -559,8 +559,9 @@ function drawChart(cv, d, o) {
     if (every === 24) {
       // まとめて見る時＝日の区切りの線と、その日の真ん中に「2(水)」
       const d = new Date(t[i]);
-      g.strokeStyle = 'rgba(255,255,255,.28)';
+      g.strokeStyle = DAY_LINE; g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(x(i), T); g.lineTo(x(i), H - B); g.stroke();
+      g.lineWidth = 1;
       g.fillStyle = startOfDay(t[i]) === startOfDay(Date.now()) ? '#2ee6c8' : '#e8ecf4';
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       const mid = Math.min(x(i) + step * 12, W - R - 12);
@@ -568,12 +569,30 @@ function drawChart(cv, d, o) {
       g.fillText(`(${WEEK[d.getDay()]})`, mid, H - 6);
       continue;
     }
-    g.strokeStyle = h === 0 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.06)';
+    if (h === 0) {
+      // 日の変わり目＝1日おきにうすく色を付け、0時に紫の太い線
+      const dayN = Math.round(startOfDay(t[i]) / 86400e3);
+      if (dayN % 2) { g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(x(i), T, Math.min(24 * step, W - R - x(i)), H - T - B); }
+      g.strokeStyle = DAY_LINE; g.lineWidth = 2;
+    } else { g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1; }
     g.beginPath(); g.moveTo(x(i), T); g.lineTo(x(i), H - B); g.stroke();
+    g.lineWidth = 1;
     g.fillStyle = h === 0 ? '#e8ecf4' : '#93a0b8';
     g.textAlign = x(i) < 10 ? 'left' : 'center'; g.textBaseline = 'alphabetic';
     g.fillText(h + '時', x(i), H - B + 15);
-    if (h === 0) { g.textAlign = 'left'; g.fillStyle = '#e8ecf4'; g.fillText(dayLabel(t[i]), x(i) + 2, H - 6); }
+    if (h === 0) {
+      // 0時の下に日付の札（今日は水色・ほかは紫）
+      const isToday = startOfDay(t[i]) === startOfDay(Date.now());
+      const label = dayLabel(t[i]);
+      g.font = 'bold 12px system-ui, sans-serif';
+      const w = g.measureText(label).width + 12;
+      const bx = Math.min(x(i), W - R - w);
+      g.fillStyle = isToday ? '#2ee6c8' : DAY_LINE;
+      g.beginPath(); g.roundRect ? g.roundRect(bx, H - 19, w, 17, 8) : g.rect(bx, H - 19, w, 17); g.fill();
+      g.fillStyle = '#0f1420'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(label, bx + 6, H - 10);
+      g.font = '11px system-ui, sans-serif';
+    }
   }
 
   // 気圧の線（今より前は少し暗く）

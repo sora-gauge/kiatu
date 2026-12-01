@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header>
@@ -53,7 +53,7 @@
 
     <section id="graph" class="card hidden">
       <div class="viewTabs">
-        <button data-view="day">今日をアップ</button>
+        <button data-view="day">今日</button>
         <button data-view="all">7日まとめて</button>
       </div>
       <div id="viewNote" class="label"></div>
@@ -66,8 +66,6 @@
         <span><i class="swN"></i>今</span>
         <span><i class="sw1"></i>注意</span>
         <span><i class="sw2"></i>警戒</span>
-        <span><i class="swD"></i>めまい</span>
-        <span><i class="swH"></i>頭痛</span>
         <span><i class="swL1"></i>低め（1013より下）</span>
         <span><i class="swL2"></i>低い（1000より下）</span>
       </div>
@@ -80,11 +78,7 @@
       <div id="wxNote" class="wxNoteLine muted">🌡️寒暖差＝前の日と5℃以上・1日の中で10℃以上ちがう日</div>
     </section>
 
-    <p class="foot muted">
-      <span id="updated"></span><br>
-      めまいの目安は「3〜6時間でどれだけ気圧が下がるか」から出した目安です（お医者さんの判断ではありません）。<br>
-      天気・気温・気圧のデータ：Open-Meteo
-    </p>
+    <p id="updated" class="foot warn"></p>
   </div>
 
   <!-- 記録のタブ -->
@@ -188,6 +182,6 @@
   <button data-tab="cal">📅<span>カレンダー</span></button>
 </nav>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

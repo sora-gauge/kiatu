@@ -134,6 +134,8 @@ form input { flex: 1; }
 .ring { border: 2px solid #ff4d8d; border-radius: 50% !important; }
 .dot { background: #9fc0ff; border-radius: 50% !important; width: 7px !important; height: 7px !important; vertical-align: 1px !important; }
 .foot { text-align: center; line-height: 1.6; margin-top: 16px; }
+.foot.warn { color: #ffb066; font-weight: 700; }
+.foot:empty { display: none; }
 
 /* 記録 */
 .today { text-align: center; margin: 4px 0 14px; line-height: 1.2; }

@@ -1,6 +1,6 @@
 // アプリの部品だけを手元に残す（気圧のデータは毎回取りに行く・失敗したらページが前のデータを出す）
-const CACHE = 'kiatu-v11';
-const FILES = ['./', 'index.html', 'style.css?v=11', 'app.js?v=11', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'kiatu-v12';
+const FILES = ['./', 'index.html', 'style.css?v=12', 'app.js?v=12', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
