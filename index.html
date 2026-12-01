@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1420">
+<title>気圧チェック</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+<header>
+  <h1>気圧チェック</h1>
+  <button id="placeBtn" class="place">場所を決める</button>
+</header>
+
+<main>
+  <section id="setup" class="card hidden">
+    <p>気圧を見る場所を決めてください。</p>
+    <button id="geoBtn" class="big">📍 今いる場所を使う</button>
+    <div class="or">または市町村の名前で探す</div>
+    <form id="searchForm">
+      <input id="searchInput" type="search" placeholder="例：さいたま、札幌" autocomplete="off">
+      <button type="submit">探す</button>
+    </form>
+    <ul id="results"></ul>
+    <p id="setupMsg" class="muted"></p>
+  </section>
+
+  <!-- 気圧のタブ -->
+  <div id="tab-kiatu" class="tab">
+    <section id="now" class="card nowCard hidden">
+      <div class="nowGrid">
+        <div class="nowP">
+          <div class="label">今の気圧</div>
+          <div class="value"><span id="nowP">----</span></div>
+          <div class="unit">hPa</div>
+          <div id="nowTrend" class="trend"></div>
+        </div>
+        <div id="levelBox" class="level">
+          <div class="label">めまいの目安</div>
+          <div id="levelMark" class="levelMark"></div>
+          <div id="levelText" class="levelText">--</div>
+        </div>
+        <div class="soon">
+          <div class="label">近いうちの注意</div>
+          <div id="periods"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="graph" class="card hidden">
+      <div class="viewTabs">
+        <button data-view="day">今日をアップ</button>
+        <button data-view="all">7日まとめて</button>
+      </div>
+      <div id="viewNote" class="label"></div>
+      <div id="pick" class="pick muted">色の所や線をさわると、ここにくわしく出ます</div>
+      <div class="chartWrap">
+        <canvas id="axis" class="axis"></canvas>
+        <div id="chartScroll" class="chartScroll"><canvas id="chart"></canvas></div>
+      </div>
+      <div class="legend">
+        <span><i class="swN"></i>今</span>
+        <span><i class="sw1"></i>注意</span>
+        <span><i class="sw2"></i>警戒</span>
+        <span><i class="swD"></i>めまい</span>
+        <span><i class="swH"></i>頭痛</span>
+        <span><i class="swL1"></i>低め（1013より下）</span>
+        <span><i class="swL2"></i>低い（1000より下）</span>
+      </div>
+    </section>
+
+    <section id="wxWeek" class="card hidden">
+      <div id="wxNow" class="wxNow"></div>
+      <div class="label">7日の天気（さわると くわしく）</div>
+      <div id="wxDays" class="wxDays"></div>
+      <div id="wxNote" class="wxNoteLine muted">🌡️寒暖差＝前の日と5℃以上・1日の中で10℃以上ちがう日</div>
+    </section>
+
+    <p class="foot muted">
+      <span id="updated"></span><br>
+      めまいの目安は「3〜6時間でどれだけ気圧が下がるか」から出した目安です（お医者さんの判断ではありません）。<br>
+      天気・気温・気圧のデータ：Open-Meteo
+    </p>
+  </div>
+
+  <!-- 記録のタブ -->
+  <div id="tab-kiroku" class="tab hidden">
+    <div id="today" class="today"></div>
+    <button id="dizzyBtn" class="dizzy">😵 めまいが出た</button>
+    <button id="headBtn" class="dizzy headache">🤕 頭痛がある</button>
+    <button id="memoBtn" class="wide">📝 メモだけ残す</button>
+    <p id="savedMsg" class="saved"></p>
+
+    <section id="editor" class="card hidden">
+      <div class="edHead">
+        <b id="edTitle">記録</b>
+        <button id="edClose">閉じる</button>
+      </div>
+      <label class="field">時間
+        <input id="edTime" type="datetime-local">
+      </label>
+      <label class="check"><input id="edDizzy" type="checkbox"> 😵 めまいが出た</label>
+      <label class="check"><input id="edHead" type="checkbox"> 🤕 頭痛がある</label>
+      <div id="edStrengthRow" class="field">強さ
+        <div class="chips" id="edStrength">
+          <button data-v="軽い">軽い</button>
+          <button data-v="ふつう">ふつう</button>
+          <button data-v="強い">強い</button>
+        </div>
+      </div>
+      <label class="field">メモ（どんな様子か・何をしていたか など）
+        <textarea id="edMemo" rows="4" placeholder="例：立ち上がった時にグラッとした。10分くらいで治まった"></textarea>
+      </label>
+      <div id="edPressure" class="muted"></div>
+      <div class="edFoot">
+        <span class="muted">書いたらそのまま残ります</span>
+        <button id="edDelete" class="danger">消す</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">さいきんの記録</div>
+      <ul id="recent" class="entries"></ul>
+    </section>
+  </div>
+
+  <!-- カレンダーのタブ -->
+  <div id="tab-cal" class="tab hidden">
+    <section class="card">
+      <div class="calHead">
+        <button id="calPrev">‹</button>
+        <div class="calPick">
+          <span class="dateWrap">
+            <button id="calYearBtn" class="pickBtn" tabindex="-1"></button>
+            <input id="calDate" type="date" min="2022-01-01" aria-label="日付を選ぶ">
+          </span>
+          <select id="calMonthSel" class="pickBtn" aria-label="月を選ぶ">
+            <option value="0">1月</option><option value="1">2月</option><option value="2">3月</option>
+            <option value="3">4月</option><option value="4">5月</option><option value="5">6月</option>
+            <option value="6">7月</option><option value="7">8月</option><option value="8">9月</option>
+            <option value="9">10月</option><option value="10">11月</option><option value="11">12月</option>
+          </select>
+        </div>
+        <button id="calNext">›</button>
+      </div>
+      <div class="pickHint muted">年をさわると日付を選べます・月をさわると月を選べます</div>
+      <div id="calGrid" class="calGrid"></div>
+      <div class="legend calLegend">
+        <span><i class="ring"></i>めまい</span>
+        <span><i class="hdot"></i>頭痛</span>
+        <span><i class="dot"></i>メモ</span>
+        <button id="calToday" class="todayBtn">今日へ</button>
+      </div>
+    </section>
+
+    <section id="dayCard" class="card hidden">
+      <div class="edHead">
+        <b id="dayTitle"></b>
+        <button id="dayAdd">＋ この日に記録</button>
+      </div>
+      <ul id="dayEntries" class="entries"></ul>
+      <div class="label" style="margin-top:12px">この日の気圧</div>
+      <div id="daySummary"></div>
+      <div id="dayEvents"></div>
+      <div id="dayPick" class="pick muted">グラフをさわると、その時間の気圧が出ます</div>
+      <canvas id="dayChart" class="dayChart"></canvas>
+    </section>
+
+    <section class="card">
+      <div class="label">記録の控え（スマホを替える時など）</div>
+      <div class="row2">
+        <button id="exportBtn">書き出す</button>
+        <button id="importBtn">読み込む</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p id="backupMsg" class="muted"></p>
+    </section>
+  </div>
+</main>
+
+<nav class="tabs">
+  <button data-tab="kiatu" class="on">🌡<span>気圧</span></button>
+  <button data-tab="kiroku">✍️<span>記録</span></button>
+  <button data-tab="cal">📅<span>カレンダー</span></button>
+</nav>
+
+<script src="app.js?v=11"></script>
+</body>
+</html>
