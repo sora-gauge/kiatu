@@ -674,7 +674,7 @@ function newEntry(ts, dizzy, headache = false) {
   const place = loadJSON(PLACE_KEY);
   const e = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    ts, dizzy, headache, strength: '', memo: '',
+    ts, dizzy, headache, strength: '', when: [], dur: '', memo: '',
     lat: place ? place.lat : null, lon: place ? place.lon : null,
   };
   const list = loadLogs(); list.push(e); saveLogs(list);
@@ -715,11 +715,13 @@ function openEditor(id) {
   $('editor').classList.remove('hidden');
   $('edTitle').textContent = entryTitle(e);
   $('edTime').value = toInput(e.ts);
-  $('edDizzy').checked = e.dizzy;
-  $('edHead').checked = !!e.headache;
+  $('edDizzy').classList.toggle('on', !!e.dizzy);
+  $('edHead').classList.toggle('on', !!e.headache);
   $('edMemo').value = e.memo;
-  $('edStrengthRow').classList.toggle('hidden', !hasSymptom(e));
+  $('edSymBox').classList.toggle('hidden', !hasSymptom(e));
   for (const b of $('edStrength').children) b.classList.toggle('on', b.dataset.v === e.strength);
+  for (const c of whenBoxes()) c.checked = (e.when || []).includes(c.value);
+  $('edDur').value = e.dur || '';
   showEditorPressure(e);
   renderRecent();
   $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -751,16 +753,30 @@ $('edTime').addEventListener('change', () => {
   const ts = new Date($('edTime').value).getTime();
   if (!isNaN(ts)) { const e = updateEntry({ ts }); if (e) showEditorPressure(e); }
 });
-function onSymptomChange() {
-  const dizzy = $('edDizzy').checked, headache = $('edHead').checked;
-  const e = updateEntry({ dizzy, headache, ...(dizzy || headache ? {} : { strength: '' }) });
+// めまい・頭痛のボタン＝押すたびに付く／外れる。どちらも外れたら、強さ・どんな時・治まった時間も消す
+function onSymptomChange(btn) {
+  btn.classList.toggle('on');
+  const dizzy = $('edDizzy').classList.contains('on'), headache = $('edHead').classList.contains('on');
+  const e = updateEntry({ dizzy, headache, ...(dizzy || headache ? {} : { strength: '', when: [], dur: '' }) });
   if (!e) return;
-  $('edStrengthRow').classList.toggle('hidden', !hasSymptom(e));
-  if (!hasSymptom(e)) for (const c of $('edStrength').children) c.classList.remove('on');
+  $('edSymBox').classList.toggle('hidden', !hasSymptom(e));
+  if (!hasSymptom(e)) {
+    for (const c of $('edStrength').children) c.classList.remove('on');
+    for (const c of whenBoxes()) c.checked = false;
+    $('edDur').value = '';
+  }
   $('edTitle').textContent = entryTitle(e);
 }
-$('edDizzy').addEventListener('change', onSymptomChange);
-$('edHead').addEventListener('change', onSymptomChange);
+$('edDizzy').addEventListener('click', () => onSymptomChange($('edDizzy')));
+$('edHead').addEventListener('click', () => onSymptomChange($('edHead')));
+function whenBoxes() { return [...$('edWhen').querySelectorAll('input')]; }
+$('edWhen').addEventListener('change', () => updateEntry({ when: whenBoxes().filter((c) => c.checked).map((c) => c.value) }));
+$('edDur').addEventListener('change', () => updateEntry({ dur: $('edDur').value }));
+$('edSave').addEventListener('click', () => {
+  updateEntry({ memo: $('edMemo').value });
+  closeEditor();
+  $('savedMsg').textContent = '保存しました';
+});
 $('edStrength').addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
   const cur = loadLogs().find((x) => x.id === editId);
@@ -792,7 +808,9 @@ function entryHTML(e, withDay) {
   if (e.headache) tag += '<span class="tag" style="color:#ffb066">🤕 頭痛</span>';
   if (hasSymptom(e)) tag += `<span class="tag" style="color:#c9d3e6">${st}</span>`;
   else tag = '<span class="tag" style="color:#9fc0ff">📝 メモ</span>';
+  const more = [(e.when || []).join('・'), e.dur ? '⏱ ' + (e.dur === 'まだ続いている' ? e.dur : e.dur + 'で治まった') : ''].filter(Boolean).join('　');
   return `<div><span class="when">${withDay ? dayLabel(e.ts) + ' ' : ''}${hm(e.ts)}</span>${tag}</div>`
+    + (hasSymptom(e) && more ? `<div class="memo">${esc(more)}</div>` : '')
     + (e.memo ? `<div class="memo">${esc(e.memo)}</div>` : '');
 }
 // 記録のタブの頭に今日の日付と曜日を大きく

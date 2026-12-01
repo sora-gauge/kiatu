@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header>
@@ -97,22 +97,43 @@
       <label class="field">時間
         <input id="edTime" type="datetime-local">
       </label>
-      <label class="check"><input id="edDizzy" type="checkbox"> 😵 めまいが出た</label>
-      <label class="check"><input id="edHead" type="checkbox"> 🤕 頭痛がある</label>
-      <div id="edStrengthRow" class="field">強さ
-        <div class="chips" id="edStrength">
-          <button data-v="軽い">軽い</button>
-          <button data-v="ふつう">ふつう</button>
-          <button data-v="強い">強い</button>
+      <div class="symRow">
+        <button id="edDizzy" class="symBtn">😵 めまい</button>
+        <button id="edHead" class="symBtn head">🤕 頭痛</button>
+      </div>
+      <div id="edSymBox">
+        <div class="field">どんな時に（いくつでも）
+          <div id="edWhen" class="whenGrid">
+            <label class="check"><input type="checkbox" value="立ち上がった時"> 立ち上がった時</label>
+            <label class="check"><input type="checkbox" value="しゃがんだ時"> しゃがんだ時</label>
+            <label class="check"><input type="checkbox" value="寝転がった時"> 寝転がった時</label>
+            <label class="check"><input type="checkbox" value="起き上がった時"> 起き上がった時</label>
+          </div>
         </div>
+        <div class="field">強さ
+          <div class="chips" id="edStrength">
+            <button data-v="軽い">軽い</button>
+            <button data-v="ふつう">ふつう</button>
+            <button data-v="強い">強い</button>
+          </div>
+        </div>
+        <label class="field">何分ぐらいで治まった？
+          <select id="edDur">
+            <option value="">えらぶ</option>
+            <option>1分ぐらい</option><option>3分ぐらい</option><option>5分ぐらい</option>
+            <option>10分ぐらい</option><option>15分ぐらい</option><option>30分ぐらい</option>
+            <option>1時間ぐらい</option><option>2時間ぐらい</option><option>半日ぐらい</option>
+            <option>1日以上</option><option>まだ続いている</option>
+          </select>
+        </label>
       </div>
       <label class="field">メモ（どんな様子か・何をしていたか など）
-        <textarea id="edMemo" rows="4" placeholder="例：立ち上がった時にグラッとした。10分くらいで治まった"></textarea>
+        <textarea id="edMemo" rows="4" placeholder="例：朝の支度中にグラッとした"></textarea>
       </label>
       <div id="edPressure" class="muted"></div>
       <div class="edFoot">
-        <span class="muted">書いたらそのまま残ります</span>
         <button id="edDelete" class="danger">消す</button>
+        <button id="edSave" class="saveBtn">保存</button>
       </div>
     </section>
 
@@ -182,6 +203,6 @@
   <button data-tab="cal">📅<span>カレンダー</span></button>
 </nav>
 
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

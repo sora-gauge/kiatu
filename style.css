@@ -162,6 +162,18 @@ form input { flex: 1; }
 .chips button.on { background: #c2366a; border-color: #ff8fb4; color: #fff; font-weight: 700; }
 .edFoot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
 .danger { background: transparent; border-color: #e5484d; color: #ff6b70; }
+.edFoot .danger, .saveBtn { flex: 1; padding: 12px; font-size: 1.05rem; }
+.edFoot { gap: 10px; }
+.saveBtn { background: #2f5fd0; border-color: #4f7ff0; color: #fff; font-weight: 700; }
+/* めまい・頭痛のボタン（押すと色が付く） */
+.symRow { display: flex; gap: 10px; margin-bottom: 14px; }
+.symBtn { flex: 1; padding: 14px 8px; font-size: 1.1rem; border: 2px solid #ff8fb4; color: #ff8fb4; background: transparent; }
+.symBtn.head { border-color: #ffb066; color: #ffb066; }
+.symBtn.on { background: #c2366a; border-color: #fff; color: #fff; font-weight: 700; }
+.symBtn.head.on { background: #d9771f; }
+.whenGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-top: 8px; color: #e8ecf4; }
+.whenGrid .check { font-size: .98rem; margin-bottom: 10px; }
+.field select { display: block; width: 100%; margin-top: 6px; padding: 10px; font-size: 1rem; background: #0f1420; color: #e8ecf4; border: 1px solid #2a3550; border-radius: 10px; }
 .entries { list-style: none; padding: 0; margin: 0; }
 .entries li { padding: 12px; border-radius: 10px; background: #222b40; margin-top: 8px; line-height: 1.5; }
 .entries .when { font-weight: 700; }
